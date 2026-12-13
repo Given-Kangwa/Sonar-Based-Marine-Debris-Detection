@@ -1,0 +1,9 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+python-multipart>=0.0.20,<1
+python-dotenv>=1,<2
+pytest>=8,<10
+Pillow>=13,<14
+ultralytics==8.4.215
+torch==2.15.0
+torchvision==0.29.0

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: marinevision-api
+    runtime: docker
+    plan: 1c-2g
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: INFERENCE_API_KEY
+        sync: false
+      - key: MODEL_PATH
+        value: /opt/marinevision/runs/chain_aware_sampling/completion_to_50_epochs/weights/best.pt
+      - key: INFERENCE_DEVICE
+        value: cpu

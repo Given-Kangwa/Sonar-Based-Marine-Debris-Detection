@@ -8,6 +8,7 @@ venv/
 
 # Python cache
 __pycache__/
+.pytest_cache/
 *.py[cod]
 
 # Jupyter checkpoints
@@ -18,8 +19,29 @@ __pycache__/
 *.pth
 *.onnx
 
+# Include only the selected inference checkpoint in deployment source.
+!runs/
+runs/*
+!runs/chain_aware_sampling/
+runs/chain_aware_sampling/*
+!runs/chain_aware_sampling/completion_to_50_epochs/
+runs/chain_aware_sampling/completion_to_50_epochs/*
+!runs/chain_aware_sampling/completion_to_50_epochs/weights/
+runs/chain_aware_sampling/completion_to_50_epochs/weights/*
+!runs/chain_aware_sampling/completion_to_50_epochs/weights/best.pt
+
+# Dataset and helper binaries are not part of the deployment source.
+data/
+experiments/
+backend/*.exe
+
 # Temporary files
 *.log
+.env
+.env.*
+!.env.example
+.cloudflared-temp.exe
+cloudflared-run.exe
 .DS_Store
 Thumbs.db
 
