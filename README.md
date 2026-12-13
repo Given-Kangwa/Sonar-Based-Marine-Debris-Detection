@@ -1,252 +1,52 @@
-# AI-Powered Automated Underwater Marine Debris and Anomaly Detection System Using Sonar Imagery
+# MarineVision AI
 
-## 1. Project Overview
+## AI-Powered Underwater Marine Debris Detection Using Forward-Looking Sonar
 
-Underwater marine debris poses a significant threat to marine ecosystems, biodiversity, and maritime activities. Traditional underwater monitoring and debris identification methods can be time-consuming, expensive, and dependent on manual inspection.
+MarineVision AI is a computer vision project that uses Forward-Looking Sonar (FLS) imagery and deep learning to detect and localise underwater marine debris. The current implementation focuses on supervised object detection using the Watertank subset of the Marine Debris FLS dataset.
 
-This project aims to develop an AI-powered computer vision system that uses Forward-Looking Sonar (FLS) imagery to automatically detect and classify underwater marine debris and other objects.
+The project explores how sonar imagery and AI can support underwater monitoring where conventional optical cameras may be limited by poor visibility. The current model detects ten predefined categories. Detecting arbitrary unseen objects or anomalies is not yet implemented.
 
-The system uses machine learning and object detection techniques to identify objects in sonar images, locate them using bounding boxes, and classify them into predefined categories.
+## 1. Project objectives
 
-The initial implementation focuses on supervised object detection using the Watertank subset of the Marine Debris FLS Dataset.
+- Explore and prepare an annotated Forward-Looking Sonar dataset.
+- Detect and localise known marine debris categories in sonar images.
+- Establish a YOLOv8n baseline and evaluate its performance.
+- Analyse detection errors and investigate improvements.
+- Develop a prototype that displays detected categories, bounding boxes and confidence scores.
 
-## 2. Project Objectives
+## 2. Dataset
 
-The main objectives are to:
+**Dataset:** Marine Debris FLS Datasets by Valdenegro-Toro et al. (2025)  
+**DOI:** https://doi.org/10.5281/zenodo.15101686  
+**GitHub:** https://github.com/mvaldenegro/marine-debris-fls-datasets  
+**Research paper:** https://arxiv.org/html/2503.22880v1  
+**Sonar equipment:** ARIS Explorer 3000 Forward-Looking Sonar
 
-- Explore and understand the Marine Debris FLS dataset.
-- Analyse the distribution of object categories.
-- Inspect and validate the existing image annotations.
-- Prepare the dataset for object detection.
-- Convert the original bounding-box annotations into YOLO format.
-- Train an object detection model to identify underwater objects.
-- Evaluate model performance using appropriate object detection metrics.
-- Develop a prototype that visualises detected objects, predicted classes, and confidence scores.
-
-## 3. Dataset Description
-
-### Dataset Source
-
-The project uses the Marine Debris FLS Datasets by Valdenegro-Toro et al. (2025).
-
-- **Dataset:** Marine Debris FLS Datasets
-- **DOI:** https://doi.org/10.5281/zenodo.15101686
-- **GitHub Repository:** https://github.com/mvaldenegro/marine-debris-fls-datasets
-- **Research Paper:** https://arxiv.org/html/2503.22880v1
-- **Sonar Equipment:** ARIS Explorer 3000 Forward-Looking Sonar.
-
-### Dataset Subsets
-
-The dataset contains three main subsets:
+The source dataset contains three subsets:
 
 | Subset | Description |
 |---|---|
 | Watertank | Annotated sonar images for object detection and segmentation |
 | Turntable | Image patches for object classification |
-| Quarry | Unlabelled sonar frames for potential anomaly exploration |
+| Quarry | Unlabelled sonar frames |
 
-**Current project scope:** The initial object detection implementation uses the Watertank subset.
+The current supervised object-detection experiments use the **Watertank** subset.
 
-### Watertank Dataset
+### Watertank dataset summary
 
-The Watertank subset contains:
-
-- 1,868 annotated sonar images.
-- 2,364 annotated objects.
-- 10 object categories.
-- Bounding-box annotations.
-- Polygon segmentation annotations.
-
-The initial implementation focuses on the bounding-box annotations for object detection.
-
-## 4. Technology Stack
-
-The project uses the following technologies:
-
-| Technology | Purpose |
-|---|---|
-| Python | Main programming language |
-| Jupyter Notebook | Dataset exploration and experimentation |
-| Pandas | Data analysis and manipulation |
-| Matplotlib | Data visualisation |
-| Pillow (PIL) | Image loading and inspection |
-| JSON | Reading the original annotations |
-| PyTorch / Ultralytics YOLO | Planned object detection implementation |
-
-The object detection framework will be finalised during model development.
-
-## 5. Project Structure
-
-The project follows the following directory structure:
-
-```text
-Sonar-Based-Marine-Debris-Detection/
-│
-├── data/
-│   ├── raw/
-│   │   └── watertank/
-│   │       └── marine-debris-watertank-release/
-│   │           └── fls-images/
-│   │               ├── annotations.json
-│   │               └── sonar image files
-│   │
-│   └── processed/
-│       ├── images/
-│       └── labels/
-│
-├── notebooks/
-│   └── dataset_exploration.ipynb
-│
-├── models/
-│
-├── src/
-│
-├── results/
-│
-├── README.md
-└── requirements.txt
-```
-
-*Note: The processed, models, src, and results directories represent the planned project structure. They will be populated as development progresses.*
-
-## 6. Dataset Exploration and Initial Analysis
-
-Dataset exploration was performed using the Jupyter Notebook:
-
-`notebooks/dataset_exploration.ipynb`
-
-### 6.1 Dataset Path Configuration
-
-The project directory and dataset directory were defined using Python's `pathlib` module.
-
-```python
-from pathlib import Path
-
-# Project directory
-PROJECT_DIR = Path.cwd().parent
-
-# Dataset directory
-DATA_DIR = PROJECT_DIR / "data" / "raw" / "watertank"
-
-print("Project directory:", PROJECT_DIR)
-print("Dataset directory:", DATA_DIR)
-
-# Check whether the dataset exists
-print("Dataset exists:", DATA_DIR.exists())
-
-# List folders and files
-for item in DATA_DIR.iterdir():
-    print(item.name)
-```
-
-This approach provides a consistent way to access project files without hardcoding absolute file paths.
-
-### 6.2 Image and Annotation Discovery
-
-The dataset was explored to locate the sonar images and annotation files.
-
-The image directory was identified using:
-
-```python
-image_dirs = list(DATA_DIR.rglob("fls-images"))
-
-IMAGE_DIR = image_dirs[0]
-
-print("Image directory:", IMAGE_DIR)
-```
-
-The annotation file was located using:
-
-```python
-annotation_files = list(DATA_DIR.rglob("annotations.json"))
-
-ANNOTATION_FILE = annotation_files[0]
-
-print("Annotation file:", ANNOTATION_FILE)
-```
-
-### 6.3 Image Inspection
-
-The images were loaded using Pillow and displayed using Matplotlib.
-
-Initial visual inspection confirmed that the dataset contains Forward-Looking Sonar imagery.
-
-Sample images were displayed to understand the visual characteristics of underwater sonar data before beginning model development.
-
-### 6.4 Annotation Inspection
-
-The original annotation file was loaded using Python's JSON module.
-
-```python
-import json
-
-with open(ANNOTATION_FILE, "r") as file:
-    annotations = json.load(file)
-```
-
-The annotation structure was inspected to understand how objects are represented.
-
-Each image is referenced by its filename, with its corresponding annotations stored under the `bounding-boxes` key.
-
-An individual bounding box contains:
-
-| Field | Description |
-|---|---|
-| class | Object category name |
-| class-id | Numeric identifier of the category |
-| width | Bounding-box width in pixels |
-| height | Bounding-box height in pixels |
-| top-left-x | Horizontal coordinate of the top-left corner |
-| top-left-y | Vertical coordinate of the top-left corner |
-
-Example annotation:
-
-```python
-{
-    'class': 'can',
-    'width': 61,
-    'height': 51,
-    'top-left-x': 123,
-    'top-left-y': 399,
-    'class-id': 0
-}
-```
-
-### 6.5 Bounding-Box Visualisation
-
-The original annotations were visualised over the corresponding sonar images using Matplotlib.
-
-Rectangular bounding boxes were drawn using `matplotlib.patches.Rectangle`.
-
-Each bounding box was displayed with:
-
-- A red rectangle indicating the object location.
-- A yellow text label identifying the object category.
-
-This visual inspection confirmed that the annotation coordinates were being interpreted correctly for the inspected sample image.
-
-## 7. Dataset Statistics
-
-A dataset-level analysis was conducted to determine the number of annotated images, total objects, and distribution of object categories.
-
-### 7.1 Overall Dataset Statistics
-
-| Metric | Result |
+| Measure | Count |
 |---|---:|
-| Total annotated images | 1,868 |
-| Images with bounding boxes | 1,868 |
-| Images without bounding boxes | 0 |
-| Total annotated objects | 2,364 |
-| Number of object categories | 10 |
+| Annotated images | 1,868 |
+| Annotated object instances | 2,364 |
+| Object categories | 10 |
 | Average objects per image | 1.27 |
+| Images without annotations in the inspected set | 0 |
+| Missing image files | 0 |
+| Invalid bounding boxes | 0 |
 
-Every image referenced in the annotation dictionary contains at least one bounding box.
+### Object categories and class IDs
 
-### 7.2 Object Class Distribution
-
-The following table presents the distribution of annotated objects across the ten categories.
-
-| Class ID | Object Category | Number of Objects |
+| Class ID | Category | Dataset instances |
 |---:|---|---:|
 | 0 | can | 367 |
 | 1 | bottle | 449 |
@@ -260,190 +60,392 @@ The following table presents the distribution of annotated objects across the te
 | 9 | standing-bottle | 65 |
 | | **Total** | **2,364** |
 
-A bar chart was generated using Matplotlib to visualise the class distribution.
+The dataset is imbalanced: `bottle` is the most represented class (449 instances), while `standing-bottle` is the least represented (65 instances).
 
-The analysis shows that `bottle` is the most represented category, with 449 objects, while `standing-bottle` is the least represented, with 65 objects.
+## 3. Data preparation
 
-This indicates class imbalance within the dataset, which will be considered during model development and evaluation.
+The original annotations were supplied with the dataset. The preparation work involved inspecting, validating, mapping and converting those annotations for YOLO training; the images were not manually annotated from scratch.
 
-## 8. Data Quality and Annotation Validation
+The preparation workflow included:
 
-Before preparing the dataset for model training, several validation procedures were performed.
+1. Inspecting the dataset folders and locating the sonar images and `annotations.json`.
+2. Loading and examining the original bounding-box annotations.
+3. Checking that class IDs were consistent.
+4. Checking bounding-box coordinates against image dimensions.
+5. Verifying that image files referenced by the annotations existed.
+6. Converting bounding boxes from pixel coordinates and top-left origin format into YOLO format.
+7. Splitting the prepared data into training, validation and test sets.
+8. Creating the YOLO `data.yaml` configuration.
 
-### 8.1 Class ID Consistency
-
-A validation procedure was implemented to confirm that each object category consistently uses the same numeric class ID throughout the annotation file.
-
-The validation produced the following mapping:
-
-| Class ID | Object Category |
-|---:|---|
-| 0 | can |
-| 1 | bottle |
-| 2 | drink-carton |
-| 3 | chain |
-| 4 | propeller |
-| 5 | tire |
-| 6 | hook |
-| 7 | valve |
-| 8 | shampoo-bottle |
-| 9 | standing-bottle |
-
-**Result:**
-- Total categories: 10.
-- Inconsistent class IDs: 0.
-- All categories have consistent numeric identifiers.
-
-The original class IDs will be preserved during YOLO annotation conversion.
-
-### 8.2 Bounding-Box Coordinate Validation
-
-All bounding-box coordinates were checked against their corresponding image dimensions.
-
-The validation checked that:
-
-- The top-left coordinates are non-negative.
-- Bounding-box width and height are positive.
-- The right boundary does not exceed the image width.
-- The bottom boundary does not exceed the image height.
-
-The following results were obtained:
-
-| Metric | Result |
-|---|---:|
-| Total bounding boxes | 2,364 |
-| Valid bounding boxes | 2,364 |
-| Invalid bounding boxes | 0 |
-| Validation success rate | 100% |
-
-All bounding boxes were found to be within their respective image boundaries.
-
-### 8.3 Image File Verification
-
-The image directory was checked to confirm that all image filenames referenced in the annotation file correspond to actual image files.
-
-The validation filtered files using supported image extensions to avoid treating metadata files such as `annotations.json` as images.
-
-The results were:
-
-| Metric | Result |
-|---|---:|
-| Images referenced in annotations | 1,868 |
-| Actual image files | 1,868 |
-| Missing image files | 0 |
-| Images without annotations | 0 |
-
-All annotated images were successfully matched with their corresponding image files.
-
-## 9. Summary of Initial Dataset Validation
-
-The initial dataset exploration and validation produced the following results:
-
-| Validation Check | Outcome |
-|---|---|
-| Dataset loading | Successful |
-| Image discovery | Successful |
-| Annotation loading | Successful |
-| Sample image visualisation | Successful |
-| Bounding-box visualisation | Successful for inspected sample |
-| Class distribution analysis | Completed |
-| Class ID consistency | Passed |
-| Bounding-box coordinate validation | Passed |
-| Image file verification | Passed |
-
-The Watertank dataset is now ready for the next stage of preparation, subject to further annotation review and conversion checks.
-
-## 10. Next Development Stages
-
-The following stages will be implemented next.
-
-### Stage 1: YOLO Annotation Conversion
-
-The original bounding-box annotations use pixel coordinates and top-left corner positions.
-
-YOLO requires the following format:
+YOLO label rows use this format:
 
 ```text
 class_id x_center y_center width height
 ```
 
-The bounding-box coordinates must be normalised using the original image dimensions.
+The coordinates and dimensions are normalised by the original image width and height.
 
-The conversion equations are:
+### Data split
 
-\[
-x_{center} = \frac{x + w/2}{W}
-\]
+| Split | Images |
+|---|---:|
+| Training | 1,307 |
+| Validation | 374 |
+| Testing | 187 |
+| **Total** | **1,868** |
 
-\[
-y_{center} = \frac{y + h/2}{H}
-\]
+### Prepared dataset layout
 
-\[
-w_{normalized} = \frac{w}{W}
-\]
+```text
+data/
+└── processed/
+    └── yolo_watertank/
+        ├── images/
+        │   ├── train/
+        │   ├── val/
+        │   └── test/
+        ├── labels/
+        │   ├── train/
+        │   ├── val/
+        │   └── test/
+        └── data.yaml
+```
 
-\[
-h_{normalized} = \frac{h}{H}
-\]
+## 4. Baseline model
 
-Where:
+**Model:** YOLOv8n (Ultralytics)  
+**Task:** Object detection  
+**Framework:** PyTorch / Ultralytics
 
-- \(x,y\): Top-left bounding-box coordinates.
-- \(w,h\): Bounding-box width and height.
-- \(W,H\): Original image width and height.
+YOLOv8n was selected as the initial baseline because it is the lightweight nano variant of YOLOv8 and provides a starting point for evaluating detection performance and computational requirements.
 
-The conversion will initially be tested on a single image before processing the complete dataset.
+### Training configuration
 
-### Stage 2: Dataset Splitting
+| Parameter | Setting |
+|---|---|
+| Model | YOLOv8n (`yolov8n.pt`) |
+| Epochs | 50 |
+| Image size | 640 × 640 |
+| Batch size | 8 |
+| Random seed | 27 |
+| Optimizer | Auto |
+| Initial learning rate (`lr0`) | 0.01 |
+| Pretrained weights | True |
+| Hardware | Intel Core i7-8565U CPU |
+| Approximate training time | 23.5 hours |
 
-The processed dataset will be divided into:
+The original training configuration was recovered from `runs/baseline_yolov8n/args.yaml`. The run also contains `results.csv`, training/validation plots, batch visualisations and model checkpoints.
 
-- Training set.
-- Validation set.
-- Testing set.
+The best checkpoint was saved at:
 
-The splitting strategy will be selected to ensure appropriate class representation and prevent data leakage.
+```text
+runs/baseline_yolov8n/weights/best.pt
+```
 
-### Stage 3: Model Development
+The last checkpoint was saved at:
 
-A YOLO-based object detection model will be implemented as the initial detection baseline.
+```text
+runs/baseline_yolov8n/weights/last.pt
+```
 
-The model will learn to identify and localise the ten object categories in sonar images.
+### Original augmentation settings
 
-### Stage 4: Model Evaluation
+| Augmentation | Setting |
+|---|---:|
+| HSV hue (`hsv_h`) | 0.015 |
+| HSV saturation (`hsv_s`) | 0.7 |
+| HSV value (`hsv_v`) | 0.4 |
+| Rotation (`degrees`) | 0.0 |
+| Translation (`translate`) | 0.1 |
+| Scale (`scale`) | 0.5 |
+| Shear (`shear`) | 0.0 |
+| Perspective (`perspective`) | 0.0 |
+| Vertical flip (`flipud`) | 0.0 |
+| Horizontal flip (`fliplr`) | 0.5 |
+| Mosaic (`mosaic`) | 1.0 |
+| MixUp (`mixup`) | 0.0 |
+| CutMix (`cutmix`) | 0.0 |
+| Copy-paste (`copy_paste`) | 0.0 |
 
-Model performance will be assessed using appropriate object detection metrics, including:
+The saved configuration also includes `close_mosaic=10`, meaning mosaic augmentation is closed during the final ten training epochs. The `augment=False` setting in `args.yaml` is an inference/prediction option; it does not mean that the training augmentations listed above were disabled.
 
-- Precision.
-- Recall.
-- Mean Average Precision (mAP).
-- Intersection over Union (IoU).
+## 5. Baseline training analysis
 
-### Stage 5: Detection Visualisation and Prototype
+The saved `results.csv` file was examined and training/validation curves were plotted for box loss, classification loss, mAP, precision and recall.
 
-The final prototype will display sonar images with predicted bounding boxes, object categories, and confidence scores.
+### Observations from the curves
 
-Further exploration of anomaly detection using unlabelled Quarry sonar frames may be considered as an extension.
+- Training box loss decreased from approximately 1.78 to 0.62.
+- Validation box loss decreased from approximately 1.31 to 0.72.
+- Training and validation classification losses both decreased and stabilised towards the final epochs.
+- Validation mAP@0.5 reached approximately 0.99.
+- Validation mAP@0.5:0.95 reached approximately 0.81.
+- Precision and recall became stable at approximately 0.98–0.99.
 
-## 11. Team Members
+The final ten epochs showed continued improvement:
+
+| Metric | Epoch 41 | Epoch 50 |
+|---|---:|---:|
+| Training box loss | 0.7090 | 0.6247 |
+| Validation box loss | 0.7947 | 0.7178 |
+| Training classification loss | 0.3616 | 0.3123 |
+| Validation classification loss | 0.3538 | 0.3169 |
+| Validation mAP@0.5 | 0.9926 | 0.9932 |
+| Validation mAP@0.5:0.95 | 0.7869 | 0.8071 |
+
+**Interpretation:** The training and validation losses continued to decrease, while validation mAP improved modestly. The curves do not show strong visual evidence of overfitting. The model was still improving near epoch 50, although the gains were smaller than in the early epochs. This does not establish that 50 epochs is the optimal training duration.
+
+## 6. Baseline evaluation
+
+The trained model was evaluated on the test split containing **187 images and 238 annotated object instances**.
+
+### Overall test results — original evaluation
+
+| Metric | Result |
+|---|---:|
+| Precision | 98.11% |
+| Recall | 99.08% |
+| mAP@0.5 | 99.32% |
+| mAP@0.5:0.95 | 82.46% |
+
+### Metric definitions
+
+- **Precision** measures the proportion of predicted detections that are correct.
+- **Recall** measures the proportion of ground-truth objects that the model detects.
+- **mAP@0.5** summarises average precision across classes at an IoU threshold of 0.5.
+- **mAP@0.5:0.95** averages performance across IoU thresholds from 0.5 to 0.95 and is a stricter measure of detection and localisation quality.
+- **IoU (Intersection over Union)** measures the overlap between a predicted bounding box and its ground-truth box.
+
+The difference between mAP@0.5 (99.32%) and mAP@0.5:0.95 (82.46%) indicates that performance is weaker under stricter localisation requirements than at the 0.5 IoU threshold.
+
+### Per-class test performance — original evaluation
+
+| Category | Test instances | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |
+|---|---:|---:|---:|---:|---:|
+| can | 36 | 99.1% | 100% | 99.5% | 81.4% |
+| bottle | 47 | 98.7% | 100% | 99.5% | 86.7% |
+| drink-carton | 34 | 99.9% | 100% | 99.5% | 76.3% |
+| chain | 22 | 100% | 90.77% | 97.65% | 63.6% |
+| propeller | 12 | 97.6% | 100% | 99.5% | 90.0% |
+| tire | 35 | 96.0% | 100% | 99.5% | 86.1% |
+| hook | 20 | 99.0% | 100% | 99.5% | 87.7% |
+| valve | 16 | 98.4% | 100% | 99.5% | 80.4% |
+| shampoo-bottle | 8 | 96.2% | 100% | 99.5% | 84.8% |
+| standing-bottle | 8 | 96.2% | 100% | 99.5% | 87.6% |
+
+**Main observation:** Chain had the lowest reported per-class recall (90.77%) and the lowest per-class mAP@0.5:0.95 (63.6%). This made Chain detection a priority for further error analysis.
+
+## 7. Chain-specific investigation
+
+Additional analysis focused on the **22 test images containing Chain objects**. The Chain class ID in the YOLO dataset is `3`.
+
+### Chain representation across splits
+
+| Split | Chain instances |
+|---|---:|
+| Training | 160 |
+| Validation | 44 |
+| Test | 22 |
+| **Total** | **226** |
+
+This confirms that Chain examples are present in all three splits. The number of examples alone does not establish whether the class has sufficient visual diversity.
+
+### Bounding-box size analysis
+
+The mean normalised bounding-box dimensions were calculated from the YOLO labels. Values below are percentages of image width, height and area respectively.
+
+| Category | Mean width (%) | Mean height (%) | Mean area (% of image) |
+|---|---:|---:|---:|
+| drink-carton | 12.05 | 9.36 | 1.16 |
+| can | 15.71 | 11.18 | 1.81 |
+| chain | 18.09 | 11.52 | 2.32 |
+| bottle | 19.65 | 12.61 | 2.45 |
+| standing-bottle | 10.35 | 26.12 | 2.71 |
+| valve | 22.31 | 13.14 | 2.93 |
+| tire | 21.19 | 14.95 | 3.23 |
+| hook | 21.85 | 16.84 | 3.65 |
+| shampoo-bottle | 15.41 | 30.24 | 4.66 |
+| propeller | 24.21 | 20.06 | 4.96 |
+
+For Chain, the mean normalised width was 0.1809, mean height was 0.1152 and mean area was 0.0232. The standard deviation of normalised area was 0.0239, showing variation in annotated box area. Visual inspection of a sample of training images also showed differences in apparent orientation, shape, brightness and local sonar background.
+
+These observations suggest visual variation within the Chain class, but do not by themselves prove the cause of model errors.
+
+### Focused confidence-threshold comparison
+
+A custom diagnostic was performed on the 22 Chain-containing test images. Predictions were matched to ground-truth Chain boxes at IoU 0.5. Each ground-truth object could be matched at most once.
+
+| Confidence threshold | TP | FP | FN | Diagnostic precision | Diagnostic recall |
+|---:|---:|---:|---:|---:|---:|
+| 0.25 | 21 | 4 | 1 | 84.00% | 95.45% |
+| 0.40 | 21 | 2 | 1 | 91.30% | 95.45% |
+| 0.50 | 20 | 2 | 2 | 90.91% | 90.91% |
+| 0.60 | 19 | 0 | 3 | 100.00% | 86.36% |
+
+A confidence threshold of **0.40** provided the best balance among the thresholds tested in this focused diagnostic: it reduced false positives compared with 0.25 while retaining the same number of true positives.
+
+These custom diagnostic precision and recall values apply only to the 22 Chain-containing images and the stated matching procedure. They are not directly interchangeable with Ultralytics' full-dataset metrics.
+
+### Remaining Chain errors at confidence 0.40
+
+Three images remained problematic:
+
+| Image | Observation |
+|---|---|
+| `marine-debris-aris3k-1133.png` | One correct Chain detection and one additional false-positive Chain detection |
+| `marine-debris-aris3k-1555.png` | One correct Chain detection and one additional false-positive Chain detection |
+| `marine-debris-aris3k-1669.png` | Ground-truth Chain object was not detected at confidence 0.40 |
+
+The two false-positive predictions in images 1133 and 1555 were spatially separate from the correctly detected Chain boxes. Their IoU with the ground-truth Chain boxes was 0.0, so they were not simply duplicate boxes overlapping the correct detection.
+
+For image `marine-debris-aris3k-1669.png`, a low-confidence prediction inspection at confidence 0.01 found a Chain prediction with confidence approximately **0.0875** and IoU approximately **0.6627** with the ground-truth Chain box. This suggests that the model produced a reasonably located Chain box but assigned it a low confidence score. At the same time, a drink-carton prediction appeared elsewhere in the image. This is evidence of a confidence/classification difficulty in this example, not proof of a general class-confusion pattern.
+
+### NMS IoU investigation
+
+For the focused Chain diagnostic at confidence 0.40, NMS IoU thresholds of 0.3, 0.5 and 0.7 produced the same counts:
+
+| NMS IoU | TP | FP | FN | Precision | Recall |
+|---:|---:|---:|---:|---:|---:|
+| 0.3 | 21 | 2 | 1 | 91.3% | 95.45% |
+| 0.5 | 21 | 2 | 1 | 91.3% | 95.45% |
+| 0.7 | 21 | 2 | 1 | 91.3% | 95.45% |
+
+Changing the NMS IoU threshold did not resolve the two false positives. This is consistent with the visual finding that the extra predictions were spatially separate from the correct detections.
+
+### Full test evaluation at confidence 0.40
+
+A further Ultralytics evaluation was run over the full test split at confidence 0.40.
+
+| Metric | Result |
+|---|---:|
+| Precision | 99.4% |
+| Recall | 99.1% |
+| mAP@0.5 | 99.1% |
+| mAP@0.5:0.95 | 82.2% |
+
+At this setting, Chain remained the weakest class in stricter localisation performance, with reported recall approximately 90.9% and mAP@0.5:0.95 approximately 61.2%.
+
+The full-test Ultralytics evaluation and the custom 22-image Chain diagnostic use different evaluation scopes and procedures. Their precision/recall values should not be compared as if they were calculated identically.
+
+**Evaluation caution:** The test split has been used repeatedly for diagnostic comparisons during this development stage. It should therefore not be treated as a completely untouched final benchmark. Final performance claims should ideally be confirmed using a new untouched test set or an independent external sonar dataset.
+
+## 8. Training data visual inspection
+
+A random sample of 12 Chain training images was inspected with their ground-truth boxes. The sample showed:
+
+- Different apparent orientations, including horizontal, diagonal and curved forms.
+- Differences in brightness and contrast.
+- Both continuous-looking and fragmented sonar returns.
+- Other bright sonar structures near some annotated Chain objects.
+
+This visual inspection supports the hypothesis that Chain appearance varies and that nearby sonar returns may be visually challenging. It does not establish the exact cause of the false-positive predictions.
+
+## 9. Current findings and limitations
+
+### Findings
+
+- The YOLOv8n baseline achieved strong overall results on the Watertank test split.
+- All ten known object categories were evaluated.
+- Chain had the lowest reported per-class recall and mAP@0.5:0.95 in the original per-class evaluation.
+- The training curves show decreasing training and validation losses and no strong visual evidence of overfitting.
+- Chain-specific analysis identified two remaining false-positive cases and one low-confidence/missed detection at confidence 0.40.
+- Increasing the confidence threshold reduced false positives but also reduced recall.
+- Changing NMS IoU among 0.3, 0.5 and 0.7 did not improve the focused Chain diagnostic.
+- The original training configuration and results have been recovered from the saved run.
+
+### Limitations
+
+- The test set contains 187 images and 238 object instances, so results should be interpreted with the size of the test set in mind.
+- The test set has been used repeatedly during error analysis and threshold comparisons; it is no longer a fully untouched final benchmark.
+- The model has been evaluated on the Watertank subset; evaluation on an independent sonar dataset from a different environment has not yet been completed.
+- Strong results on this test set do not establish performance in all real-world underwater conditions.
+- The current detector recognises the ten classes represented in its labelled training data. It is not an open-set detector and does not currently identify arbitrary unseen debris or anomalies.
+- Focused Chain diagnostics use a subset of test images and selected confidence and IoU thresholds.
+- The causes of the remaining false positives and low-confidence Chain prediction have not yet been conclusively established.
+
+## 10. Work completed and next steps
+
+### Completed
+
+- [x] Selected the Marine Debris FLS Watertank dataset.
+- [x] Explored the sonar images and original annotations.
+- [x] Analysed the ten object categories and class distribution.
+- [x] Validated class IDs, image files and bounding-box coordinates.
+- [x] Converted the annotations into YOLO format.
+- [x] Created training, validation and test splits.
+- [x] Trained the YOLOv8n baseline for 50 epochs.
+- [x] Evaluated the baseline on the test split.
+- [x] Examined per-class metrics and evaluation plots.
+- [x] Recovered the original training configuration from `args.yaml`.
+- [x] Inspected training history and plotted training/validation curves.
+- [x] Analysed the final ten training epochs.
+- [x] Analysed Chain instance counts across the dataset splits.
+- [x] Compared mean bounding-box dimensions and area across classes.
+- [x] Visually inspected a sample of Chain training images.
+- [x] Performed Chain-specific confidence-threshold comparisons.
+- [x] Compared ground-truth boxes with model predictions in the remaining error images.
+- [x] Investigated the effect of NMS IoU thresholds on the focused Chain diagnostic.
+
+### Next steps
+
+- [ ] Inspect and document the pixel characteristics and channel format of the sonar images.
+- [ ] Design a controlled augmentation experiment suitable for grayscale sonar imagery.
+- [x] Complete the Chain-aware image-sampling experiment using a 1.5 weight for Chain-containing training images; compare checkpoints on validation data only.
+- [ ] Explore further controlled model improvements using the same training/validation split and comparable settings.
+- [ ] Compare experiments using validation metrics and class-wise performance.
+- [ ] Reserve a genuinely untouched test set or obtain independent sonar data for final evaluation.
+- [ ] Select the most suitable model based on detection quality and computational requirements.
+- [ ] Complete the prototype and final project documentation.
+- [ ] Consider anomaly detection as future work, using suitable unlabelled sonar data if the project scope allows.
+
+The baseline analysis and first Chain-aware sampling experiment are complete. Further model-improvement experiments remain planned; the Chain-aware comparison used validation data only and did not use the test split.
+
+### Chain-aware sampling experiment — validation only
+
+The Chain-aware sampling experiment has completed its planned **50 total epochs**. After the initial run stopped during epoch 33 with 32 epochs complete, training resumed from the saved `last.pt` checkpoint using the custom Chain-aware trainer and sampler. The resume preserved the saved model and optimizer state, used Chain-containing image weight 1.5 and seed 27, and targeted 50 total epochs. The sampler sequence was replayed for the first 32 epochs to align sampling; augmentation and worker RNG states were not fully checkpointed, so the resumed run is not guaranteed to be bit-for-bit identical to an uninterrupted run.
+
+The comparison below uses the **validation split only** (374 images), with image size 640, batch size 8, confidence 0.001 and IoU 0.7. The 32-epoch row is the preliminary checkpoint; it is not the final result of the planned experiment. The 50-epoch row is the completed experiment's best checkpoint (epoch 48). The last checkpoint is epoch 50.
+
+| Model/checkpoint | Overall mAP@0.5:0.95 | Chain mAP@0.5:0.95 |
+|---|---:|---:|
+| Baseline YOLOv8n | 0.8071 | 0.6675 |
+| Chain-aware, 32-epoch preliminary checkpoint | 0.7811 | 0.5845 |
+| Chain-aware, completed 50-epoch run (best, epoch 48) | **0.8144** | **0.6940** |
+
+The completed Chain-aware run exceeds the baseline by 0.0073 overall mAP@0.5:0.95 and by 0.0265 for Chain mAP@0.5:0.95. On the best checkpoint's validation pass, Chain precision was 0.934, recall 0.969, and mAP@0.5 0.975. This is promising validation evidence that completing the remaining epochs was worthwhile; the overall improvement is modest and does not establish performance on the test set or other sonar environments. The test split was not used for this experiment or model selection.
+
+The full training report, epoch history, checkpoints and plots are in [`runs/chain_aware_sampling/completion_to_50_epochs/`](runs/chain_aware_sampling/completion_to_50_epochs/), including [`training_report.md`](runs/chain_aware_sampling/completion_to_50_epochs/training_report.md), [`results.csv`](runs/chain_aware_sampling/completion_to_50_epochs/results.csv), `weights/best.pt` and `weights/last.pt`. The original 32-epoch run artifacts and earlier validation comparison outputs were preserved.
+
+## 11. Technology stack
+
+| Technology | Use |
+|---|---|
+| Python | Main programming language |
+| Jupyter Notebook | Dataset exploration, training and evaluation experiments |
+| PyTorch | Deep learning framework |
+| Ultralytics YOLOv8 | Object detection |
+| Pandas | Data analysis |
+| NumPy | Numerical operations |
+| Matplotlib | Data visualisation |
+| Pillow (PIL) | Image loading and processing |
+| JSON | Reading original dataset annotations |
+
+## 12. Team
 
 - Raudhat Ramadhan
 - Given Kangwa
 - Kelvin Kimani
 
-## 12. Project Status
+## 13. References
 
-**Current Status: Initial Dataset Exploration and Validation Completed**
-
-The project has successfully completed the initial exploration and integrity checks of the Watertank sonar dataset.
-
-The next immediate task is to convert the original bounding-box annotations into YOLO format, validate the conversion, and prepare the dataset for model training.
+1. Valdenegro-Toro et al. (2025), *Marine Debris FLS Datasets*. https://doi.org/10.5281/zenodo.15101686
+2. Dataset repository: https://github.com/mvaldenegro/marine-debris-fls-datasets
+3. Research paper: https://arxiv.org/html/2503.22880v1
+4. Ultralytics YOLO documentation: https://docs.ultralytics.com/
 
 ---
 
-**Project:** AI-Powered Automated Underwater Marine Debris and Anomaly Detection System Using Sonar Imagery
+**Project:** MarineVision AI  
+**Current focus:** Supervised object detection using Forward-Looking Sonar imagery  
+**Current development stage:** Baseline and Chain-aware sampling training completed; validation comparison and detailed baseline error analysis completed; further controlled improvements planned.
 
-**Dataset:** Marine Debris FLS Datasets (2025)
-
-**Current Focus:** Supervised Object Detection Using Forward-Looking Sonar Imagery
